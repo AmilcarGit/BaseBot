@@ -1,0 +1,17 @@
+//CÓDIGO ORIGINAL DE CANALMUSIC-BOT
+const datos = process.env.DATA_DIR || '.'
+
+export const ajustes = {
+  duenos: (process.env.DUENOS || '').split(',').map(n => n.replace(/\D/g, '')).filter(Boolean),
+  numeroBot: (process.env.NUMERO_BOT || '').replace(/\D/g, ''),
+  canalId: '',
+  prefijos: ['.', '!'],
+  dixKey: process.env.DIX_KEY,
+  dixBuscar: 'https://dixhub.one/v1/sh/ytsearch',
+  zorvyn: 'https://www.zorvyn.duckdns.org/api',
+  calidadAudio: '128kbps',
+  calidadVideo: '720p',
+  maxMB: 50,
+  carpetaAlma: `${datos}/alma`,
+  archivoCanal: `${datos}/canal.json`
+}
