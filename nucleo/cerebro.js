@@ -35,9 +35,10 @@ function extraerTexto(mensaje) {
 export async function procesarMensaje(sock, m) {
   const { key } = m
   const chat = key.remoteJid || ''
-  if (key.fromMe || chat.endsWith('@g.us') || chat.endsWith('@newsletter') || chat === 'status@broadcast') return
+  if (chat.endsWith('@g.us') || chat.endsWith('@newsletter') || chat === 'status@broadcast') return
   const ids = idsDe(key)
-  const dueno = ids.some(id => ajustes.duenos.includes(id))
+  // fromMe: escrito desde el propio número del bot
+  const dueno = key.fromMe || ids.some(id => ajustes.duenos.includes(id))
   if (vistos.has(key.id)) return
   vistos.add(key.id)
   if (vistos.size > 500) vistos.delete(vistos.values().next().value)
