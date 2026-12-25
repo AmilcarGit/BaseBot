@@ -1,26 +1,26 @@
 const MENU = `🎵 *CanalMusic-Bot*
 
 *Música*
-.play <canción>
-.yts <texto>
-.audio <n o enlace>
-.video <n o enlace>
-.cola
+)play <canción>
+)yts <texto>
+)audio <n o enlace>
+)video <n o enlace>
+)cola
 
 *Canal* (dueño)
-.canal <enlace>
-.texto <mensaje>
-.imagen <texto>
-.programar 8pm <canción>
-.programados
+)canal <enlace>
+)texto <mensaje>
+)imagen <texto>
+)programar 8pm <canción>
+)programados
 
 *Permisos* (dueño)
-.publico on|off
-.permitir <id>
-.quitar <id>
-.permitidos
+)publico on|off
+)permitir <id>
+)quitar <id>
+)permitidos
 
-.id · .ping`
+)id · )ping`
 
 export default {
   nombre: 'menu',

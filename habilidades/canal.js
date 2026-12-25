@@ -4,7 +4,7 @@ import { leerCanal, guardarCanal } from '../nucleo/canal.js'
 export default {
   nombre: 'canal',
   alias: [],
-  ayuda: '.canal [enlace o id]',
+  ayuda: ')canal [enlace o id]',
   async ejecutar(sock, m, ctx) {
     const valor = ctx.args[0]
     if (!valor) return ctx.responder(`Canal actual: ${leerCanal() || 'ninguno'}`)

@@ -50,7 +50,7 @@ export async function procesarMensaje(sock, m) {
   const comando = comandos.get(orden)
   if (!comando) return
   const { publico, permitidos } = leer()
-  // .id queda abierto para que alguien pueda pedir acceso
+  // )id queda abierto para que alguien pueda pedir acceso
   if (!(dueno || publico || orden === 'id' || ids.some(id => permitidos.includes(id)))) return
   const responder = t => sock.sendMessage(chat, { text: t }, { quoted: m })
   if (comando.soloDueno && !dueno) return responder('Solo el dueño puede usar este comando.')

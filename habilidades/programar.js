@@ -27,7 +27,7 @@ export default {
     const [primero, ...resto] = ctx.args
     const lista = leer().programados
     if (!primero) {
-      return ctx.responder(lista.map((p, i) => `${i + 1}. ${mostrar(p.cuando)} · ${p.texto}`).join('\n') || 'Nada programado.\nUso: .programar 8pm <canción>\n.programar borrar <n>')
+      return ctx.responder(lista.map((p, i) => `${i + 1}. ${mostrar(p.cuando)} · ${p.texto}`).join('\n') || 'Nada programado.\nUso: )programar 8pm <canción>\n)programar borrar <n>')
     }
     if (primero === 'borrar') {
       const elegido = lista[Number(resto[0]) - 1]
@@ -36,7 +36,7 @@ export default {
       return ctx.responder(`Borrado: ${elegido.texto}`)
     }
     const cuando = proximaHora(primero)
-    if (!cuando || !resto.length) return ctx.responder('Uso: .programar 8pm <canción> (también 20:30 u 8:30pm)')
+    if (!cuando || !resto.length) return ctx.responder('Uso: )programar 8pm <canción> (también 20:30 u 8:30pm)')
     cambiar(d => { d.programados.push({ cuando, texto: resto.join(' '), chat: ctx.chat }) })
     await ctx.responder(`🕒 Programado para ${mostrar(cuando)} (hora de Perú)`)
   }

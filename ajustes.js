@@ -7,7 +7,7 @@ export const ajustes = {
   canalId: '',
   canalEnlace: process.env.CANAL_ENLACE || '',
   publico: process.env.PUBLICO === '1',
-  prefijos: ['.', '!'],
+  prefijos: [')'],
   dixKey: process.env.DIX_KEY,
   dixBuscar: 'https://dixhub.one/v1/sh/ytsearch',
   zorvyn: 'https://www.zorvyn.duckdns.org/api',

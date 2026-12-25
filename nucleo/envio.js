@@ -39,7 +39,7 @@ async function publicarPortada(sock, canal, video, titulo) {
 
 async function procesar(sock, tipo, video, responder) {
   const canal = leerCanal()
-  if (!canal) return responder('Falta el canal. Usa .canal <enlace del canal>')
+  if (!canal) return responder('Falta el canal. Usa )canal <enlace del canal>')
   const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'canalmusic-'))
   let paso = 'pedir el enlace'
   try {
