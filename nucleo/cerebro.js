@@ -15,7 +15,7 @@ export async function cargarHabilidades() {
 
 function esDueno(key) {
   return [key.remoteJid, key.remoteJidAlt, key.senderPn]
-    .filter(j => j?.endsWith('@s.whatsapp.net'))
+    .filter(j => /@(s\.whatsapp\.net|lid)$/.test(j || ''))
     .some(j => ajustes.duenos.includes(j.split(/[:@]/)[0]))
 }
 
