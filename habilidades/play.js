@@ -12,6 +12,6 @@ export default {
     await ctx.responder('🔎 Buscando...')
     const [primero] = await buscar(texto)
     if (!primero) return ctx.responder('Sin resultados.')
-    await enviarAlCanal(sock, 'audio', primero.url, ctx.responder)
+    await enviarAlCanal(sock, 'audio', primero.url, ctx.responder, texto)
   }
 }

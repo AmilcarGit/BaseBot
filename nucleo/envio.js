@@ -10,6 +10,7 @@ import { leerCanal } from './canal.js'
 
 const ejecutar = promisify(execFile)
 let cola = Promise.resolve()
+let pendientes = []
 
 async function descargar(url, destino) {
   const res = await fetch(url, { signal: AbortSignal.timeout(120000) })
@@ -23,6 +24,17 @@ async function descargar(url, destino) {
     partes.push(parte)
   }
   fs.writeFileSync(destino, Buffer.concat(partes))
+}
+
+async function publicarPortada(sock, canal, video, titulo) {
+  const id = video.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)?.[1]
+  if (!id) return
+  try {
+    await sock.sendMessage(canal, { image: { url: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` }, caption: `🎵 ${titulo}` })
+  } catch (e) {
+    // sin portada igual se publica el audio
+    console.error('Portada:', e.message)
+  }
 }
 
 async function procesar(sock, tipo, video, responder) {
@@ -43,6 +55,7 @@ async function procesar(sock, tipo, video, responder) {
       await ejecutar('ffmpeg', ['-y', '-i', original, '-vn', '-c:a', 'libopus', '-b:a', '64k', '-ac', '1', '-ar', '48000', voz], { timeout: 180000 })
       const { stdout } = await ejecutar('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', voz])
       paso = 'enviar al canal'
+      await publicarPortada(sock, canal, video, titulo)
       await sock.sendMessage(canal, { audio: { url: voz }, mimetype: 'audio/ogg; codecs=opus', ptt: true, seconds: Math.round(Number(stdout)) })
     } else {
       paso = 'enviar al canal'
@@ -56,7 +69,26 @@ async function procesar(sock, tipo, video, responder) {
   }
 }
 
-export function enviarAlCanal(sock, tipo, video, responder) {
-  cola = cola.then(() => procesar(sock, tipo, video, responder)).catch(e => console.error(e.message))
+export function enviarAlCanal(sock, tipo, video, responder, nombre = video) {
+  const tarea = { texto: `${tipo}: ${nombre}` }
+  pendientes.push(tarea)
+  cola = cola.then(async () => {
+    if (tarea.cancelada) return
+    tarea.activa = true
+    try {
+      await procesar(sock, tipo, video, responder)
+    } finally {
+      pendientes = pendientes.filter(p => p !== tarea)
+    }
+  }).catch(e => console.error(e.message))
   return cola
+}
+
+export const verCola = () => pendientes.map(p => p.activa ? `${p.texto} (en curso)` : p.texto)
+
+export function vaciarCola() {
+  const espera = pendientes.filter(p => !p.activa)
+  for (const p of espera) p.cancelada = true
+  pendientes = pendientes.filter(p => p.activa)
+  return espera.length
 }

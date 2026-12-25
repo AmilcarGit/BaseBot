@@ -4,6 +4,7 @@ import makeWASocket, { useMultiFileAuthState, DisconnectReason } from 'baileys'
 import { ajustes } from '../ajustes.js'
 import { procesarMensaje } from './cerebro.js'
 import { guardarCanal } from './canal.js'
+import { iniciarProgramador } from './programador.js'
 
 let intentos = 0
 
@@ -44,6 +45,7 @@ export async function conectar() {
     if (connection === 'open') {
       intentos = 0
       console.log('✅ CanalMusic-Bot conectado')
+      iniciarProgramador(sock)
       fijarCanal(sock).catch(err => console.error('No se pudo fijar el canal:', err.message))
     }
     if (connection !== 'close') return

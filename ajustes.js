@@ -15,5 +15,6 @@ export const ajustes = {
   calidadVideo: '720p',
   maxMB: 50,
   carpetaAlma: `${datos}/alma`,
-  archivoCanal: `${datos}/canal.json`
+  archivoCanal: `${datos}/canal.json`,
+  archivoDatos: `${datos}/datos.json`
 }
