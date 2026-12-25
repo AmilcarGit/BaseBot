@@ -39,10 +39,11 @@ async function procesar(sock, tipo, video, responder) {
     await descargar(datos.url, original)
     if (tipo === 'audio') {
       paso = 'convertir con ffmpeg'
-      const mp3 = path.join(carpeta, 'audio.mp3')
-      await ejecutar('ffmpeg', ['-y', '-i', original, '-vn', '-c:a', 'libmp3lame', '-b:a', '128k', mp3], { timeout: 180000 })
+      const voz = path.join(carpeta, 'voz.ogg')
+      await ejecutar('ffmpeg', ['-y', '-i', original, '-vn', '-c:a', 'libopus', '-b:a', '64k', '-ac', '1', '-ar', '48000', voz], { timeout: 180000 })
+      const { stdout } = await ejecutar('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', voz])
       paso = 'enviar al canal'
-      await sock.sendMessage(canal, { audio: { url: mp3 }, mimetype: 'audio/mpeg', ptt: false })
+      await sock.sendMessage(canal, { audio: { url: voz }, mimetype: 'audio/ogg; codecs=opus', ptt: true, seconds: Math.round(Number(stdout)) })
     } else {
       paso = 'enviar al canal'
       await sock.sendMessage(canal, { video: { url: original }, mimetype: 'video/mp4', caption: titulo })
