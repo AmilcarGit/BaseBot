@@ -5,5 +5,5 @@
   "type": "module",
   "engines": { "node": ">=20" },
   "scripts": { "start": "node inicio.js" },
-  "dependencies": { "baileys": "github:AmilcarGit/Yui-Bails" }
+  "dependencies": { "baileys": "7.3.0" }
 }

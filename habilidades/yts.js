@@ -13,22 +13,6 @@ export default {
     if (!lista.length) return ctx.responder('Sin resultados.')
     guardar(lista)
     const detalle = lista.map((v, i) => `*${i + 1}.* ${v.titulo}\n${(v.canal || '').trim()} · ${v.duracion}`).join('\n\n')
-    const filas = tipo => lista.map((v, i) => ({
-      title: `${i + 1}. ${v.titulo}`.slice(0, 60),
-      description: v.duracion,
-      id: `.${tipo} ${v.url}`
-    }))
-    await ctx.responder(`${detalle}\n\nSi no ves el menú: .audio 1 o .video 1`)
-    await sock.sendMessage(ctx.chat, {
-      text: 'Elige qué enviar al canal',
-      footer: 'CanalMusic-Bot',
-      buttons: [{
-        text: 'Ver opciones',
-        sections: [
-          { title: '🎵 Audio', rows: filas('audio') },
-          { title: '🎬 Video', rows: filas('video') }
-        ]
-      }]
-    }, { quoted: m })
+    await ctx.responder(`${detalle}\n\nEnvía .audio 1 o .video 1`)
   }
 }
