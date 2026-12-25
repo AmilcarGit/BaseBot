@@ -36,7 +36,9 @@ export async function procesarMensaje(sock, m) {
   const { key } = m
   const chat = key.remoteJid || ''
   if (key.fromMe || chat.endsWith('@g.us') || chat.endsWith('@newsletter') || chat === 'status@broadcast') return
-  if (!esDueno(key) || vistos.has(key.id)) return
+  const dueno = esDueno(key)
+  console.log(`Mensaje de ${chat} (${key.remoteJidAlt || 'sin alt'}), dueño: ${dueno}`)
+  if (!(dueno || ajustes.publico) || vistos.has(key.id)) return
   vistos.add(key.id)
   if (vistos.size > 500) vistos.delete(vistos.values().next().value)
   const texto = extraerTexto(m.message).trim()
@@ -47,7 +49,7 @@ export async function procesarMensaje(sock, m) {
   if (!comando) return
   const responder = t => sock.sendMessage(chat, { text: t }, { quoted: m })
   try {
-    await comando.ejecutar(sock, m, { chat, args, responder })
+    await comando.ejecutar(sock, m, { chat, args, responder, dueno })
   } catch (e) {
     console.error(e)
     await responder(`❌ Error: ${e.message}`)

@@ -3,6 +3,7 @@ import readline from 'node:readline/promises'
 import makeWASocket, { useMultiFileAuthState, DisconnectReason } from 'baileys'
 import { ajustes } from '../ajustes.js'
 import { procesarMensaje } from './cerebro.js'
+import { guardarCanal } from './canal.js'
 
 let intentos = 0
 
@@ -12,6 +13,15 @@ async function pedirNumero() {
   const numero = await rl.question('Número del bot con código de país: ')
   rl.close()
   return numero.replace(/\D/g, '')
+}
+
+async function fijarCanal(sock) {
+  const codigo = ajustes.canalEnlace.match(/channel\/([\w-]+)/)?.[1]
+  if (!codigo) return
+  const id = (await sock.newsletterMetadata('invite', codigo))?.id
+  if (!id) throw new Error('enlace de canal no válido')
+  guardarCanal(id)
+  console.log('Canal fijado:', id)
 }
 
 export async function conectar() {
@@ -34,6 +44,7 @@ export async function conectar() {
     if (connection === 'open') {
       intentos = 0
       console.log('✅ CanalMusic-Bot conectado')
+      fijarCanal(sock).catch(err => console.error('No se pudo fijar el canal:', err.message))
     }
     if (connection !== 'close') return
     if (lastDisconnect?.error?.output?.statusCode === DisconnectReason.loggedOut) {
