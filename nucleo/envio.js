@@ -20,7 +20,7 @@ async function descargar(url, destino) {
   let total = 0
   for await (const parte of res.body) {
     total += parte.length
-    if (total > limite) throw new Error(`El archivo pasa de ${ajustes.maxMB} MB`)
+    if (total > limite) throw Object.assign(new Error(`El archivo pasa de ${ajustes.maxMB} MB`), { pesado: true })
     partes.push(parte)
   }
   fs.writeFileSync(destino, Buffer.concat(partes))
@@ -37,18 +37,30 @@ async function publicarPortada(sock, canal, video, titulo) {
   }
 }
 
+// Devuelve los datos de la primera calidad que quepa en el límite
+async function obtener(tipo, video, destino) {
+  const calidades = tipo === 'video' ? ajustes.calidadesVideo : [undefined]
+  for (const [i, calidad] of calidades.entries()) {
+    const datos = await enlaceDescarga(tipo, video, calidad)
+    try {
+      await descargar(datos.url, destino)
+      return datos
+    } catch (e) {
+      if (!e.pesado || i === calidades.length - 1) throw e
+    }
+  }
+}
+
 async function procesar(sock, tipo, video, responder) {
   const canal = leerCanal()
   if (!canal) return responder('Falta el canal. Usa )canal <enlace del canal>')
   const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'canalmusic-'))
-  let paso = 'pedir el enlace'
+  let paso = 'descargar'
   try {
     await responder(`⏳ Preparando ${tipo}...`)
-    const datos = await enlaceDescarga(tipo, video)
-    const titulo = datos.filename.replace(/\.(mp3|mp4|m4a|webm)$/i, '')
-    paso = 'descargar'
     const original = path.join(carpeta, 'original')
-    await descargar(datos.url, original)
+    const datos = await obtener(tipo, video, original)
+    const titulo = datos.filename.replace(/\.(mp3|mp4|m4a|webm)$/i, '')
     if (tipo === 'audio') {
       paso = 'convertir con ffmpeg'
       const voz = path.join(carpeta, 'voz.ogg')

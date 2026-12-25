@@ -30,9 +30,9 @@ export async function buscar(texto) {
   return []
 }
 
-export async function enlaceDescarga(tipo, video) {
+export async function enlaceDescarga(tipo, video, calidadVideo) {
   const ruta = tipo === 'video' ? 'youtube-video' : 'youtube-audio'
-  const calidad = tipo === 'video' ? ajustes.calidadVideo : ajustes.calidadAudio
+  const calidad = tipo === 'video' ? calidadVideo : ajustes.calidadAudio
   const url = `${ajustes.zorvyn}/${ruta}?url=${encodeURIComponent(video)}&quality=${calidad}`
   const json = await pedirJson(url, {}, 60000)
   if (!json?.status || !json?.data?.url) throw new Error('Zorvyn no devolvió enlace de descarga')

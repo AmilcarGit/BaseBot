@@ -12,8 +12,8 @@ export const ajustes = {
   dixBuscar: 'https://dixhub.one/v1/sh/ytsearch',
   zorvyn: 'https://www.zorvyn.duckdns.org/api',
   calidadAudio: '128kbps',
-  calidadVideo: '720p',
-  maxMB: 50,
+  calidadesVideo: ['720p', '480p', '360p'],
+  maxMB: 100,
   carpetaAlma: `${datos}/alma`,
   archivoCanal: `${datos}/canal.json`,
   archivoDatos: `${datos}/datos.json`
